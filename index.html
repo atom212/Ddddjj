@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>JEE Performance & CBT Tracker</title>
+  <meta name="description" content="AMOLED IIT JEE Marks Tracker, Full Syllabus Mastery, CBT Analytics & AI Performance Coach" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JEE Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface-1: #0a0c10;
+      --surface-2: #11151c;
+      --surface-3: #181e28;
+      --border: #1e2633;
+      --border-strong: #2d384b;
+      --text: #f1f5f9;
+      --text-muted: #8b98ad;
+      --emerald: #00e5a8;
+      --emerald-dim: rgba(0, 229, 168, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-dim: rgba(251, 113, 133, 0.14);
+      --violet: #a78bfa;
+      --violet-dim: rgba(167, 139, 250, 0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00e5a8 0%, #0284c7 100%);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .status-dot.synced { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .status-dot.syncing { background: var(--amber); }
+    .status-dot.error { background: var(--rose); }
+
+    .install-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--emerald);
+      color: #000;
+      cursor: pointer;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 14px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-foot {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .span-2 { grid-column: span 2; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    input[readonly] {
+      opacity: 0.85;
+      background: #0d1117;
+      border-style: dashed;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #000;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: var(--rose-dim);
+      border-color: rgba(251, 113, 133, 0.35);
+      color: var(--rose);
+    }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+
+    /* Pills & Chips */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .chapter-box {
+      max-height: 190px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chap-chip {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .chap-chip.selected {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* Chart containers */
+    .chart-wrap {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+
+    /* Test List */
+    .test-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .b-phys { background: var(--cyan-dim); color: var(--cyan); }
+    .b-math { background: var(--violet-dim); color: var(--violet); }
+    .b-inorg { background: var(--amber-dim); color: var(--amber); }
+    .b-physch { background: var(--emerald-dim); color: var(--emerald); }
+    .b-org { background: var(--rose-dim); color: var(--rose); }
+    .b-cbt { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* Syllabus Mastery Grid */
+    .mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .mastery-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+    .m-strong { border-left: 3px solid var(--emerald); }
+    .m-mid { border-left: 3px solid var(--amber); }
+    .m-weak { border-left: 3px solid var(--rose); }
+    .m-untested { border-left: 3px solid #334155; opacity: 0.72; }
+
+    /* AI Output */
+    .ai-output {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin-top: 12px;
+    }
+
+    .notice-box {
+      background: var(--amber-dim);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+    .notice-box a { color: var(--emerald); font-weight: 700; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(5, 7, 10, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+    .nav-icon { font-size: 16px; line-height: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(74px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">JEE</div>
+      <div>
+        <div class="brand-title">JEE Performance Tracker</div>
+        <div class="brand-sub" id="headerSub">AMOLED PWA • Offline Ready</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="headerInstallBtn" class="install-btn" onclick="triggerInstall()">⬇ Install App</button>
+      <div class="status-pill" onclick="switchTab('settings')" title="GitHub Gist Sync Status">
+        <span class="status-dot" id="syncDot"></span>
+        <span id="syncLabel">Local Only</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-view active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Logged</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-foot" id="kpiSubCount">0 Subject • 0 CBT</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Overall Avg %</div>
+          <div class="kpi-value" style="color:var(--emerald)" id="kpiAvg">—</div>
+          <div class="kpi-foot" id="kpiBest">Best: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Latest CBT</div>
+          <div class="kpi-value" style="color:var(--cyan)" id="kpiCbt">—</div>
+          <div class="kpi-foot" id="kpiCbtType">JEE Mains / Adv</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Syllabus Covered</div>
+          <div class="kpi-value" style="color:var(--violet)" id="kpiCov">0%</div>
+          <div class="kpi-foot" id="kpiCovChapters">0 / 85 chapters</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Subject Score Trajectory (%)</div>
+            <div class="card-sub">Filter by subject to inspect chronological progress</div>
+          </div>
+        </div>
+        <div class="pill-row" id="dashFilterPills" style="margin-bottom:12px;">
+          <button class="pill active" data-subj="ALL" onclick="setDashFilter('ALL', this)">All Subjects</button>
+          <button class="pill" data-subj="Physics" onclick="setDashFilter('Physics', this)">Physics</button>
+          <button class="pill" data-subj="Maths" onclick="setDashFilter('Maths', this)">Maths</button>
+          <button class="pill" data-subj="Physical Chemistry" onclick="setDashFilter('Physical Chemistry', this)">Physical Chem</button>
+          <button class="pill" data-subj="Inorganic Chemistry" onclick="setDashFilter('Inorganic Chemistry', this)">Inorganic Chem</button>
+          <button class="pill" data-subj="Organic Chemistry" onclick="setDashFilter('Organic Chemistry', this)">Organic Chem</button>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="subjectTrendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Subject Average Comparison</div>
+            <div class="card-sub">Mean percentage across your logged tests</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:210px;">
+          <canvas id="subjectBarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Test History</div>
+            <div class="card-sub">Tap delete to remove an entry</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="switchTab('log')">+ Log Test</button>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOG MARKS -->
+    <section id="tab-log" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Log Test / Assignment Marks</div>
+            <div class="card-sub">Test type & max marks automatically adapt to your selected subject</div>
+          </div>
+        </div>
+
+        <form id="logForm" onsubmit="saveTestEntry(event)">
+          <div class="form-grid">
+            <div>
+              <label for="inpSubject">Subject</label>
+              <select id="inpSubject" onchange="onSubjectChange()" required>
+                <option value="Physics">Physics</option>
+                <option value="Maths">Maths</option>
+                <option value="Inorganic Chemistry">Inorganic Chemistry</option>
+                <option value="Physical Chemistry">Physical Chemistry</option>
+                <option value="Organic Chemistry">Organic Chemistry</option>
+                <option value="CBT">CBT (Full Mock Test)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="inpTestType">Test Type (Auto-Selected)</label>
+              <select id="inpTestType" onchange="onTestTypeChange()" required></select>
+            </div>
+
+            <div>
+              <label for="inpDate">Test Date</label>
+              <input type="date" id="inpDate" required />
+            </div>
+
+            <div>
+              <label for="inpTitle">Test / Paper Label (Optional)</label>
+              <input type="text" id="inpTitle" placeholder="e.g., Minor Test 4 / Rotational Quiz" />
+            </div>
+
+            <!-- Standard Single Subject Marks -->
+            <div id="stdMarksRow" class="span-2 form-grid" style="margin:0;">
+              <div>
+                <label for="inpScored">Marks Scored</label>
+                <input type="number" step="0.5" id="inpScored" placeholder="e.g., 78" />
+              </div>
+              <div>
+                <label for="inpMax">Maximum Marks</label>
+                <input type="number" step="0.5" id="inpMax" value="100" />
+              </div>
+            </div>
+
+            <!-- CBT P/C/M Breakdown -->
+            <div id="cbtMarksRow" class="span-2 hidden">
+              <div class="form-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:10px;">
+                <div>
+                  <label for="cbtPhys">Physics Marks</label>
+                  <input type="number" step="0.5" id="cbtPhys" placeholder="0" oninput="recalcCbtTotal()" />
+                </div>
+                <div>
+                  <label for="cbtChem">Chemistry Marks</label>
+                  <input type="number" step="0.5" id="cbtChem" placeholder="0" oninput="recalcCbtTotal()" />
+                </div>
+                <div>
+                  <label for="cbtMath">Maths Marks</label>
+                  <input type="number" step="0.5" id="cbtMath" placeholder="0" oninput="recalcCbtTotal()" />
+                </div>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label for="cbtTotalScored">Total CBT Scored (Auto-Summed)</label>
+                  <input type="number" step="0.5" id="cbtTotalScored" readonly value="0" />
+                </div>
+                <div>
+                  <label for="cbtMax">CBT Max Marks (Mains 300 / Adv 180)</label>
+                  <input type="number" step="0.5" id="cbtMax" value="300" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Attempt Stats (Optional) -->
+            <div class="span-2 form-grid" style="grid-template-columns: repeat(3, 1fr);">
+              <div>
+                <label for="inpCorrect">Correct Qs</label>
+                <input type="number" min="0" id="inpCorrect" placeholder="Optional" />
+              </div>
+              <div>
+                <label for="inpIncorrect">Incorrect Qs</label>
+                <input type="number" min="0" id="inpIncorrect" placeholder="Optional" />
+              </div>
+              <div>
+                <label for="inpUnattempted">Unattempted Qs</label>
+                <input type="number" min="0" id="inpUnattempted" placeholder="Optional" />
+              </div>
+            </div>
+
+            <!-- Chapters Covered -->
+            <div class="span-2">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label style="margin:0;">IIT JEE Chapters Covered (<span id="selChapCount">0</span> selected)</label>
+                <input type="text" id="chapSearch" placeholder="Search chapter..." oninput="renderChapterSelector()" style="width:170px; padding:6px 10px; font-size:12px;" />
+              </div>
+              <div class="chapter-box" id="chapterSelector"></div>
+            </div>
+
+            <div class="span-2">
+              <label for="inpNotes">Mistake / Silly Error Notes (Optional)</label>
+              <input type="text" id="inpNotes" placeholder="e.g., Sign error in integration, time pressure in Physics section B" />
+            </div>
+
+            <div class="span-2" style="display:flex; gap:10px; margin-top:4px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Save Test & Sync</button>
+              <button type="button" class="btn btn-secondary" onclick="resetLogForm()">Clear</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: CBT ANALYSIS -->
+    <section id="tab-cbt" class="tab-view">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">JEE Mains Avg</div>
+          <div class="kpi-value" style="color:var(--emerald)" id="cbtMainsAvg">—</div>
+          <div class="kpi-foot" id="cbtMainsCount">0 tests</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">JEE Advanced Avg</div>
+          <div class="kpi-value" style="color:var(--cyan)" id="cbtAdvAvg">—</div>
+          <div class="kpi-foot" id="cbtAdvCount">0 tests</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Accuracy</div>
+          <div class="kpi-value" style="color:var(--amber)" id="cbtAccuracy">—</div>
+          <div class="kpi-foot">From logged Qs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Strongest CBT Pillar</div>
+          <div class="kpi-value" style="color:var(--violet)" id="cbtTopSubj">—</div>
+          <div class="kpi-foot" id="cbtTopAvg">Highest avg marks</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">CBT Physics / Chemistry / Maths Progression</div>
+            <div class="card-sub">Stacked subject contribution across JEE Mains & Advanced mocks</div>
+          </div>
+          <select id="cbtFilterType" onchange="renderCbtTab()" style="width:auto; padding:6px 10px; font-size:12px;">
+            <option value="ALL">All CBTs</option>
+            <option value="JEE Mains">JEE Mains Only</option>
+            <option value="JEE Advanced">JEE Advanced Only</option>
+          </select>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="cbtPcmChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">CBT Logs & Sub-Score Breakdown</div>
+            <div class="card-sub">Detailed P / C / M split & attempt efficiency</div>
+          </div>
+        </div>
+        <div id="cbtList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SYLLABUS MASTERY -->
+    <section id="tab-syllabus" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Complete IIT JEE Chapter Mastery Grid</div>
+            <div class="card-sub">Green ≥ 75% • Amber 50–74% • Red &lt; 50% • Grey = Untested</div>
+          </div>
+        </div>
+        <div class="pill-row" id="sylFilterPills" style="margin-bottom:12px;">
+          <button class="pill active" onclick="setSylFilter('Physics', this)">Physics</button>
+          <button class="pill" onclick="setSylFilter('Maths', this)">Maths</button>
+          <button class="pill" onclick="setSylFilter('Physical Chemistry', this)">Physical Chem</button>
+          <button class="pill" onclick="setSylFilter('Inorganic Chemistry', this)">Inorganic Chem</button>
+          <button class="pill" onclick="setSylFilter('Organic Chemistry', this)">Organic Chem</button>
+        </div>
+        <div class="mastery-grid" id="masteryGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI COACH -->
+    <section id="tab-ai" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">AI Performance Coach</div>
+            <div class="card-sub">Defaults to Gemini 4 Hydrogen (AI Studio) • Supports Claude, ChatGPT, OpenRouter, Groq & Local Server</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="aiProvider">AI Provider</label>
+            <select id="aiProvider" onchange="onAiProviderChange()">
+              <option value="gemini">Google Gemini (AI Studio Free Tier)</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="openai">OpenAI / ChatGPT</option>
+              <option value="openrouter">OpenRouter (Free Tier Models)</option>
+              <option value="groq">Groq (Free Fast Tier)</option>
+              <option value="local">Local Server (Termux / Ollama)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="aiModel">Model</label>
+            <select id="aiModel"></select>
+          </div>
+
+          <div class="span-2" id="aiKeyRow">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label for="aiKey" style="margin:0;" id="aiKeyLabel">API Key (Stored locally on device)</label>
+              <a id="aiKeyLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-size:11px; color:var(--emerald); text-decoration:none; font-weight:700;">Get free AIza... key →</a>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="password" id="aiKey" placeholder="Paste API key..." oninput="saveAiSettings()" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleKeyVis('aiKey', this)">Show</button>
+            </div>
+            <div id="aqKeyNotice" class="notice-box hidden">
+              You pasted an <strong>AQ.</strong> Google Cloud/Vertex key, which requires Cloud billing &amp; Vertex setup. Grab a free zero-billing <strong>AIza...</strong> key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> for instant Gemini 4 Hydrogen access.
+            </div>
+          </div>
+
+          <div class="span-2 hidden" id="localUrlRow">
+            <label for="localUrl">Local OpenAI-Compatible Endpoint URL</label>
+            <input type="text" id="localUrl" value="http://127.0.0.1:9931/v1/chat/completions" oninput="saveAiSettings()" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label>Quick Analysis Prompts</label>
+          <div class="pill-row">
+            <button class="btn btn-primary btn-sm" onclick="runAiAnalysis('audit')">⚡ Full JEE Audit</button>
+            <button class="btn btn-secondary btn-sm" onclick="runAiAnalysis('cbt')">🎯 CBT Strategy & Leaks</button>
+            <button class="btn btn-secondary btn-sm" onclick="runAiAnalysis('revision')">📅 Weak Chapters 7-Day Plan</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="aiCustomPrompt">Or Ask a Custom Question About Your Scores</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="aiCustomPrompt" placeholder="e.g., Why is my Organic Chemistry lagging behind Physical?" />
+            <button class="btn btn-primary" id="aiRunBtn" onclick="runAiAnalysis('custom')">Analyze</button>
+          </div>
+        </div>
+
+        <div id="aiOutput" class="ai-output hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETTINGS & PLUG-AND-PLAY GITHUB SYNC -->
+    <section id="tab-settings" class="tab-view">
+      <!-- PWA Install Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Install as Full-Screen App (Home Screen)</div>
+            <div class="card-sub">Works as a standalone AMOLED app once hosted on GitHub Pages or Netlify Drop</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button id="settingsInstallBtn" class="btn btn-primary" onclick="triggerInstall()">⬇ Install to Home Screen</button>
+          <span id="pwaStatusText" style="font-size:12px; color:var(--text-muted);">Checking install readiness...</span>
+        </div>
+      </div>
+
+      <!-- Plug & Play GitHub Gist Sync -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Plug-and-Play GitHub Cloud Sync</div>
+            <div class="card-sub">Paste 1 GitHub token on your phone &amp; tablet — auto-discovers &amp; merges your private Gist</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label for="ghToken" style="margin:0;">GitHub Personal Access Token (gist scope)</label>
+          <a href="https://github.com/settings/tokens/new?description=JEE-Marks-Tracker-Sync&scopes=gist" target="_blank" rel="noopener" style="font-size:11px; color:var(--emerald); font-weight:700; text-decoration:none;">Get Pre-Filled Token →</a>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="password" id="ghToken" placeholder="Paste ghp_... or github_pat_... token here" oninput="onGithubTokenInput()" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleKeyVis('ghToken', this)">Show</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button class="btn btn-primary btn-sm" onclick="syncWithGithub(true)">🔄 Sync Now</button>
+          <button class="btn btn-danger btn-sm" onclick="disconnectGithub()">Disconnect Token</button>
+          <span id="ghDetailStatus" style="font-size:12px; color:var(--text-muted);">Not connected</span>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Local JSON Backup &amp; Data Management</div>
+            <div class="card-sub">Export or import your marks offline anytime</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="exportJson()">⬇ Export JSON</button>
+          <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+            ⬆ Import JSON
+            <input type="file" accept=".json" onchange="importJson(event)" style="display:none;" />
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑 Reset All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-tab="log" onclick="switchTab('log')">
+      <span class="nav-icon">➕</span><span>Log Marks</span>
+    </button>
+    <button class="nav-btn" data-tab="cbt" onclick="switchTab('cbt')">
+      <span class="nav-icon">🖥️</span><span>CBT</span>
+    </button>
+    <button class="nav-btn" data-tab="syllabus" onclick="switchTab('syllabus')">
+      <span class="nav-icon">📚</span><span>Syllabus</span>
+    </button>
+    <button class="nav-btn" data-tab="ai" onclick="switchTab('ai')">
+      <span class="nav-icon">✨</span><span>AI Coach</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span><span>Sync / App</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Complete IIT JEE Syllabus
+    const SYLLABUS = {
+      "Physics": [
+        "Units & Measurements", "Kinematics 1D & 2D", "Laws of Motion & Friction",
+        "Work, Energy & Power", "Centre of Mass & Collisions", "Rotational Motion",
+        "Gravitation", "Mechanical Properties of Solids", "Fluid Mechanics",
+        "Thermal Properties & Calorimetry", "Kinetic Theory of Gases", "Thermodynamics",
+        "Oscillations (SHM)", "Waves & Sound", "Electrostatics", "Capacitance",
+        "Current Electricity", "Moving Charges & Magnetism", "Magnetism & Matter",
+        "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves",
+        "Ray Optics & Optical Instruments", "Wave Optics", "Dual Nature of Radiation",
+        "Atoms & Nuclei", "Semiconductor Electronics", "Experimental Physics"
+      ],
+      "Maths": [
+        "Sets, Relations & Functions", "Complex Numbers", "Quadratic Equations",
+        "Sequences & Series", "Permutations & Combinations", "Binomial Theorem",
+        "Matrices & Determinants", "Straight Lines", "Circles", "Parabola",
+        "Ellipse", "Hyperbola", "Limits, Continuity & Differentiability",
+        "Differentiation", "Application of Derivatives", "Indefinite Integration",
+        "Definite Integration", "Area Under Curves", "Differential Equations",
+        "Vector Algebra", "3D Geometry", "Trigonometric Ratios & Identities",
+        "Inverse Trigonometric Functions", "Probability", "Statistics"
+      ],
+      "Physical Chemistry": [
+        "Some Basic Concepts (Mole Concept)", "Atomic Structure", "States of Matter",
+        "Chemical Thermodynamics", "Chemical Equilibrium", "Ionic Equilibrium",
+        "Redox Reactions", "Electrochemistry", "Chemical Kinetics",
+        "Solutions & Colligative Properties", "Surface Chemistry"
+      ],
+      "Inorganic Chemistry": [
+        "Classification & Periodicity", "Chemical Bonding & Molecular Structure",
+        "Hydrogen", "s-Block Elements", "p-Block Elements (Group 13-14)",
+        "p-Block Elements (Group 15-18)", "d- and f-Block Elements",
+        "Coordination Compounds", "Metallurgy", "Qualitative Salt Analysis",
+        "Environmental Chemistry"
+      ],
+      "Organic Chemistry": [
+        "Purification & Characterisation", "General Organic Chemistry (GOC)",
+        "Isomerism (Structural & Stereo)", "Hydrocarbons (Alkanes, Alkenes, Alkynes)",
+        "Haloalkanes & Haloarenes", "Alcohols, Phenols & Ethers",
+        "Aldehydes & Ketones", "Carboxylic Acids & Derivatives",
+        "Amines & Diazonium Salts", "Biomolecules", "Polymers",
+        "Practical Organic Chemistry"
+      ]
+    };
+
+    // Subject -> Allowed Test Types Mapping
+    const SUBJECT_TEST_TYPES = {
+      "Physics": ["Quiz"],
+      "Maths": ["Revision Test", "Class Test"],
+      "Inorganic Chemistry": ["Class Test"],
+      "Physical Chemistry": ["Class Test"],
+      "Organic Chemistry": ["Home Assignment"],
+      "CBT": ["JEE Mains", "JEE Advanced"]
+    };
+
+    const AI_PROVIDERS = {
+      gemini: {
+        label: "Google Gemini API Key (AIza...)",
+        link: "https://aistudio.google.com/apikey",
+        linkText: "Get free AIza... key →",
+        models: [
+          { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen (Free Tier Default)" },
+          { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash (Fast)" },
+          { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" }
+        ]
+      },
+      anthropic: {
+        label: "Anthropic API Key (sk-ant-...)",
+        link: "https://console.anthropic.com/settings/keys",
+        linkText: "Get Claude API key →",
+        models: [
+          { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
+          { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
+          { id: "claude-haiku-5-5", name: "Claude Haiku 5.5" }
+        ]
+      },
+      openai: {
+        label: "OpenAI API Key (sk-...)",
+        link: "https://platform.openai.com/api-keys",
+        linkText: "Get OpenAI API key →",
+        models: [
+          { id: "gpt-6.1-sol", name: "GPT-6.1 Sol" },
+          { id: "gpt-6-astra", name: "GPT-6 Astra" },
+          { id: "gpt-6.1-terra", name: "GPT-6.1 Terra" }
+        ]
+      },
+      openrouter: {
+        label: "OpenRouter API Key (sk-or-...)",
+        link: "https://openrouter.ai/keys",
+        linkText: "Get free OpenRouter key →",
+        models: [
+          { id: "openrouter/free", name: "OpenRouter Auto Free" },
+          { id: "google/gemma-4-31b-it:free", name: "Gemma 4 31B (Free)" }
+        ]
+      },
+      groq: {
+        label: "Groq API Key (gsk_...)",
+        link: "https://console.groq.com/keys",
+        linkText: "Get free Groq key →",
+        models: [
+          { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B Versatile (Free)" },
+          { id: "deepseek-r1-distill-llama-70b", name: "DeepSeek R1 70B (Free)" }
+        ]
+      },
+      local: {
+        label: "Local Server (No key needed)",
+        link: "",
+        linkText: "",
+        models: [
+          { id: "local-model", name: "Active Local GGUF / Ollama Model" }
+        ]
+      }
+    };
+
+    // App State
+    const STORAGE_KEY = "jee_tracker_entries_v3";
+    const DELETED_KEY = "jee_tracker_deleted_v3";
+    const GH_TOKEN_KEY = "jee_tracker_gh_token";
+    const GH_GIST_ID_KEY = "jee_tracker_gh_gist_id";
+    const AI_CFG_KEY = "jee_tracker_ai_cfg_v3";
+    const GIST_FILENAME = "jee_marks_tracker_sync.json";
+
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let deletedIds = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
+    let selectedChapters = new Set();
+    let dashSubjectFilter = "ALL";
+    let sylSubjectFilter = "Physics";
+    let trendChart = null;
+    let barChart = null;
+    let cbtChart = null;
+    let deferredInstallPrompt = null;
+    let ghSyncTimer = null;
+
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("inpDate").valueAsDate = new Date();
+      onSubjectChange();
+      initAiSettings();
+      initGithubSettings();
+      renderAll();
+      initPwa();
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add("active");
+      if (tabId === "dashboard") renderDashboard();
+      if (tabId === "cbt") renderCbtTab();
+      if (tabId === "syllabus") renderSyllabusTab();
+    }
+
+    // PWA Service Worker & Install Prompt
+    function initPwa() {
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const statusEl = document.getElementById("pwaStatusText");
+
+      if (isStandalone) {
+        statusEl.textContent = "Installed & running in full-screen standalone mode.";
+        document.getElementById("settingsInstallBtn").style.display = "none";
+      } else if (location.protocol === "file:") {
+        statusEl.textContent = "Opened via file:// — host on GitHub Pages or Netlify Drop (HTTPS) to enable 1-tap Home Screen install.";
+      } else {
+        statusEl.textContent = "Ready for Home Screen install (Chrome ⋮ → Install app / Add to Home screen).";
+      }
+
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById("headerInstallBtn").style.display = "inline-flex";
+        statusEl.textContent = "Install prompt ready — tap Install App to add to Home Screen.";
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        document.getElementById("headerInstallBtn").style.display = "none";
+        statusEl.textContent = "App installed on your Home Screen!";
+        showToast("JEE Tracker installed!");
+      });
+    }
+
+    async function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") deferredInstallPrompt = null;
+      } else {
+        alert(
+          "To add JEE Tracker to your Home Screen:\n\n" +
+          "1. Make sure this folder (index.html, manifest.json, sw.js, icons) is hosted over HTTPS (e.g., GitHub Pages or Netlify Drop).\n" +
+          "2. In Chrome Android: tap the 3-dot menu (⋮) → 'Install app' or 'Add to home screen'.\n" +
+          "3. In Safari iOS/iPadOS: tap Share → 'Add to Home Screen'."
+        );
+      }
+    }
+
+    // Subject -> Test Type Automation
+    function onSubjectChange() {
+      const subj = document.getElementById("inpSubject").value;
+      const typeSel = document.getElementById("inpTestType");
+      const allowed = SUBJECT_TEST_TYPES[subj] || ["Test"];
+
+      typeSel.innerHTML = allowed.map(t => `<option value="${t}">${t}</option>`).join("");
+      selectedChapters.clear();
+      document.getElementById("chapSearch").value = "";
+
+      const isCbt = subj === "CBT";
+      document.getElementById("stdMarksRow").classList.toggle("hidden", isCbt);
+      document.getElementById("cbtMarksRow").classList.toggle("hidden", !isCbt);
+
+      onTestTypeChange();
+      renderChapterSelector();
+    }
+
+    function onTestTypeChange() {
+      const subj = document.getElementById("inpSubject").value;
+      const tType = document.getElementById("inpTestType").value;
+      if (subj === "CBT") {
+        document.getElementById("cbtMax").value = tType === "JEE Advanced" ? 180 : 300;
+      } else {
+        document.getElementById("inpMax").value = tType === "Home Assignment" ? 50 : 100;
+      }
+    }
+
+    function recalcCbtTotal() {
+      const p = parseFloat(document.getElementById("cbtPhys").value) || 0;
+      const c = parseFloat(document.getElementById("cbtChem").value) || 0;
+      const m = parseFloat(document.getElementById("cbtMath").value) || 0;
+      document.getElementById("cbtTotalScored").value = +(p + c + m).toFixed(2);
+    }
+
+    function renderChapterSelector() {
+      const subj = document.getElementById("inpSubject").value;
+      const query = document.getElementById("chapSearch").value.trim().toLowerCase();
+      const box = document.getElementById("chapterSelector");
+
+      let pool = [];
+      if (subj === "CBT") {
+        Object.entries(SYLLABUS).forEach(([s, list]) => {
+          list.forEach(ch => pool.push({ subj: s, name: ch, label: `${ch} (${s.split(" ")[0]})` }));
+        });
+      } else {
+        (SYLLABUS[subj] || []).forEach(ch => pool.push({ subj, name: ch, label: ch }));
+      }
+
+      const filtered = query ? pool.filter(item => item.label.toLowerCase().includes(query)) : pool;
+      box.innerHTML = filtered.map(item => {
+        const key = `${item.subj}::${item.name}`;
+        const active = selectedChapters.has(key) ? "selected" : "";
+        return `<span class="chap-chip ${active}" onclick="toggleChapter('${key.replace(/'/g, "\\'")}')">${item.label}</span>`;
+      }).join("");
+
+      document.getElementById("selChapCount").textContent = selectedChapters.size;
+    }
+
+    function toggleChapter(key) {
+      if (selectedChapters.has(key)) selectedChapters.delete(key);
+      else selectedChapters.add(key);
+      renderChapterSelector();
+    }
+
+    function resetLogForm() {
+      document.getElementById("inpTitle").value = "";
+      document.getElementById("inpScored").value = "";
+      document.getElementById("cbtPhys").value = "";
+      document.getElementById("cbtChem").value = "";
+      document.getElementById("cbtMath").value = "";
+      document.getElementById("cbtTotalScored").value = "0";
+      document.getElementById("inpCorrect").value = "";
+      document.getElementById("inpIncorrect").value = "";
+      document.getElementById("inpUnattempted").value = "";
+      document.getElementById("inpNotes").value = "";
+      selectedChapters.clear();
+      renderChapterSelector();
+    }
+
+    function saveTestEntry(e) {
+      e.preventDefault();
+      const subject = document.getElementById("inpSubject").value;
+      const testType = document.getElementById("inpTestType").value;
+      const date = document.getElementById("inpDate").value;
+      const title = document.getElementById("inpTitle").value.trim();
+      const notes = document.getElementById("inpNotes").value.trim();
+
+      let scored = 0, maxMarks = 100, cbtSplit = null;
+      if (subject === "CBT") {
+        const p = parseFloat(document.getElementById("cbtPhys").value) || 0;
+        const c = parseFloat(document.getElementById("cbtChem").value) || 0;
+        const m = parseFloat(document.getElementById("cbtMath").value) || 0;
+        scored = +(p + c + m).toFixed(2);
+        maxMarks = parseFloat(document.getElementById("cbtMax").value) || 300;
+        cbtSplit = { Physics: p, Chemistry: c, Maths: m };
+      } else {
+        scored = parseFloat(document.getElementById("inpScored").value);
+        maxMarks = parseFloat(document.getElementById("inpMax").value) || 100;
+        if (isNaN(scored)) {
+          showToast("Enter marks scored");
+          return;
+        }
+      }
+
+      const correct = document.getElementById("inpCorrect").value !== "" ? parseInt(document.getElementById("inpCorrect").value, 10) : null;
+      const incorrect = document.getElementById("inpIncorrect").value !== "" ? parseInt(document.getElementById("inpIncorrect").value, 10) : null;
+      const unattempted = document.getElementById("inpUnattempted").value !== "" ? parseInt(document.getElementById("inpUnattempted").value, 10) : null;
+
+      const pct = maxMarks > 0 ? +((scored / maxMarks) * 100).toFixed(2) : 0;
+      const chapters = Array.from(selectedChapters);
+
+      const entry = {
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        updatedAt: Date.now(),
+        subject,
+        testType,
+        date,
+        title,
+        scored,
+        maxMarks,
+        pct,
+        cbtSplit,
+        correct,
+        incorrect,
+        unattempted,
+        chapters,
+        notes
+      };
+
+      entries.push(entry);
+      entries.sort((a, b) => a.date.localeCompare(b.date) || a.updatedAt - b.updatedAt);
+      persistLocal();
+      resetLogForm();
+      renderAll();
+      switchTab("dashboard");
+      showToast("Saved & syncing...");
+      syncWithGithub(false);
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter(x => x.id !== id);
+      if (!deletedIds.includes(id)) deletedIds.push(id);
+      persistLocal();
+      renderAll();
+      showToast("Entry deleted");
+      syncWithGithub(false);
+    }
+
+    function persistLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds));
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderCbtTab();
+      renderSyllabusTab();
+    }
+
+    // Dashboard Rendering
+    function setDashFilter(subj, btn) {
+      dashSubjectFilter = subj;
+      document.querySelectorAll("#dashFilterPills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderDashboard();
+    }
+
+    function subjectBadgeClass(subj) {
+      if (subj === "Physics") return "b-phys";
+      if (subj === "Maths") return "b-math";
+      if (subj === "Inorganic Chemistry") return "b-inorg";
+      if (subj === "Physical Chemistry") return "b-physch";
+      if (subj === "Organic Chemistry") return "b-org";
+      return "b-cbt";
+    }
+
+    function renderDashboard() {
+      const cbtEntries = entries.filter(e => e.subject === "CBT");
+      const subjEntries = entries.filter(e => e.subject !== "CBT");
+
+      document.getElementById("kpiTotal").textContent = entries.length;
+      document.getElementById("kpiSubCount").textContent = `${subjEntries.length} Subject • ${cbtEntries.length} CBT`;
+
+      if (entries.length > 0) {
+        const avg = (entries.reduce((s, e) => s + e.pct, 0) / entries.length).toFixed(1);
+        const best = Math.max(...entries.map(e => e.pct)).toFixed(1);
+        document.getElementById("kpiAvg").textContent = avg + "%";
+        document.getElementById("kpiBest").textContent = `Best: ${best}%`;
+      } else {
+        document.getElementById("kpiAvg").textContent = "—";
+        document.getElementById("kpiBest").textContent = "Best: —";
+      }
+
+      if (cbtEntries.length > 0) {
+        const last = cbtEntries[cbtEntries.length - 1];
+        document.getElementById("kpiCbt").textContent = `${last.scored}/${last.maxMarks}`;
+        document.getElementById("kpiCbtType").textContent = `${last.testType} (${last.pct}%)`;
+      } else {
+        document.getElementById("kpiCbt").textContent = "—";
+        document.getElementById("kpiCbtType").textContent = "No CBT logged yet";
+      }
+
+      const totalChaps = Object.values(SYLLABUS).reduce((s, l) => s + l.length, 0);
+      const coveredSet = new Set();
+      entries.forEach(e => (e.chapters || []).forEach(c => coveredSet.add(c)));
+      const covPct = Math.round((coveredSet.size / totalChaps) * 100);
+      document.getElementById("kpiCov").textContent = covPct + "%";
+      document.getElementById("kpiCovChapters").textContent = `${coveredSet.size} / ${totalChaps} chapters`;
+
+      // Line Chart
+      const filtered = dashSubjectFilter === "ALL"
+        ? entries
+        : entries.filter(e => e.subject === dashSubjectFilter);
+
+      const labels = filtered.map(e => `${e.date.slice(5)} (${e.subject === "CBT" ? e.testType : e.subject.split(" ")[0]})`);
+      const dataPts = filtered.map(e => e.pct);
+
+      const ctx1 = document.getElementById("subjectTrendChart").getContext("2d");
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx1, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Score %",
+            data: dataPts,
+            borderColor: "#00e5a8",
+            backgroundColor: "rgba(0, 229, 168, 0.14)",
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: "#00e5a8",
+            tension: 0.28,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 100, grid: { color: "#1a2230" }, ticks: { color: "#8b98ad" } },
+            x: { grid: { display: false }, ticks: { color: "#8b98ad", maxRotation: 35 } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Subject Average Bar Chart
+      const subjList = ["Physics", "Maths", "Physical Chemistry", "Inorganic Chemistry", "Organic Chemistry", "CBT"];
+      const barVals = subjList.map(s => {
+        const list = entries.filter(e => e.subject === s);
+        return list.length ? +(list.reduce((a, b) => a + b.pct, 0) / list.length).toFixed(1) : 0;
+      });
+
+      const ctx2 = document.getElementById("subjectBarChart").getContext("2d");
+      if (barChart) barChart.destroy();
+      barChart = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: ["Physics", "Maths", "Physical", "Inorganic", "Organic", "CBT"],
+          datasets: [{
+            label: "Avg %",
+            data: barVals,
+            backgroundColor: ["#38bdf8", "#a78bfa", "#00e5a8", "#fbbf24", "#fb7185", "#e2e8f0"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 100, grid: { color: "#1a2230" }, ticks: { color: "#8b98ad" } },
+            x: { grid: { display: false }, ticks: { color: "#8b98ad" } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Recent list
+      const recentEl = document.getElementById("recentList");
+      if (entries.length === 0) {
+        recentEl.innerHTML = `<div style="text-align:center; padding:22px; color:var(--text-muted); font-size:13px;">No tests logged yet. Tap <strong>+ Log Test</strong> to add your first score.</div>`;
+        return;
+      }
+
+      const rev = [...entries].reverse().slice(0, 20);
+      recentEl.innerHTML = rev.map(e => {
+        const chapNames = (e.chapters || []).map(c => c.split("::")[1]).join(", ");
+        const accStr = (e.correct !== null && e.incorrect !== null && (e.correct + e.incorrect) > 0)
+          ? ` • Acc: ${Math.round((e.correct / (e.correct + e.incorrect)) * 100)}%`
+          : "";
+        return `
+          <div class="test-item">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="badge ${subjectBadgeClass(e.subject)}">${e.subject}</span>
+                <span style="font-size:12px; font-weight:700; color:var(--text);">${e.testType}</span>
+                ${e.title ? `<span style="font-size:12px; color:var(--text-muted);">• ${e.title}</span>` : ""}
+              </div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                ${e.date}${accStr}${chapNames ? ` • ${chapNames}` : ""}
+              </div>
+              ${e.notes ? `<div style="font-size:11px; color:#cbd5e1; margin-top:3px;">Note: ${e.notes}</div>` : ""}
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:15px; font-weight:800; color:var(--emerald);">${e.scored}/${e.maxMarks}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${e.pct}%</div>
+              <button class="btn btn-danger btn-sm" style="margin-top:5px; padding:3px 8px; font-size:10px;" onclick="deleteEntry('${e.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // CBT Analysis Tab
+    function renderCbtTab() {
+      const filterType = document.getElementById("cbtFilterType").value;
+      const allCbt = entries.filter(e => e.subject === "CBT");
+      const mains = allCbt.filter(e => e.testType === "JEE Mains");
+      const adv = allCbt.filter(e => e.testType === "JEE Advanced");
+
+      document.getElementById("cbtMainsAvg").textContent = mains.length
+        ? (mains.reduce((s, e) => s + e.scored, 0) / mains.length).toFixed(0) + "/300"
+        : "—";
+      document.getElementById("cbtMainsCount").textContent = `${mains.length} Mains mocks`;
+
+      document.getElementById("cbtAdvAvg").textContent = adv.length
+        ? (adv.reduce((s, e) => s + e.scored, 0) / adv.length).toFixed(0) + "/180"
+        : "—";
+      document.getElementById("cbtAdvCount").textContent = `${adv.length} Advanced mocks`;
+
+      const withAcc = allCbt.filter(e => e.correct !== null && e.incorrect !== null && (e.correct + e.incorrect) > 0);
+      document.getElementById("cbtAccuracy").textContent = withAcc.length
+        ? Math.round(withAcc.reduce((s, e) => s + (e.correct / (e.correct + e.incorrect)) * 100, 0) / withAcc.length) + "%"
+        : "—";
+
+      const withSplit = allCbt.filter(e => e.cbtSplit);
+      if (withSplit.length) {
+        const sums = { Physics: 0, Chemistry: 0, Maths: 0 };
+        withSplit.forEach(e => {
+          sums.Physics += e.cbtSplit.Physics || 0;
+          sums.Chemistry += e.cbtSplit.Chemistry || 0;
+          sums.Maths += e.cbtSplit.Maths || 0;
+        });
+        const top = Object.entries(sums).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("cbtTopSubj").textContent = top[0];
+        document.getElementById("cbtTopAvg").textContent = `Avg ${(top[1] / withSplit.length).toFixed(1)} marks`;
+      } else {
+        document.getElementById("cbtTopSubj").textContent = "—";
+        document.getElementById("cbtTopAvg").textContent = "Log CBT P/C/M marks";
+      }
+
+      const shown = filterType === "ALL" ? allCbt : allCbt.filter(e => e.testType === filterType);
+      const ctx = document.getElementById("cbtPcmChart").getContext("2d");
+      if (cbtChart) cbtChart.destroy();
+      cbtChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: shown.map(e => `${e.date.slice(5)} (${e.testType === "JEE Mains" ? "JM" : "JA"})`),
+          datasets: [
+            { label: "Physics", data: shown.map(e => e.cbtSplit?.Physics || 0), backgroundColor: "#38bdf8" },
+            { label: "Chemistry", data: shown.map(e => e.cbtSplit?.Chemistry || 0), backgroundColor: "#00e5a8" },
+            { label: "Maths", data: shown.map(e => e.cbtSplit?.Maths || 0), backgroundColor: "#a78bfa" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: "#8b98ad" } },
+            y: { stacked: true, grid: { color: "#1a2230" }, ticks: { color: "#8b98ad" } }
+          },
+          plugins: { legend: { labels: { color: "#cbd5e1" } } }
+        }
+      });
+
+      const listEl = document.getElementById("cbtList");
+      if (!shown.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:13px;">No CBT mocks logged under this filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = [...shown].reverse().map(e => `
+        <div class="test-item">
+          <div>
+            <div style="font-weight:700; font-size:13px;">${e.testType} ${e.title ? "• " + e.title : ""}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              ${e.date} • P: <strong>${e.cbtSplit?.Physics ?? 0}</strong> | C: <strong>${e.cbtSplit?.Chemistry ?? 0}</strong> | M: <strong>${e.cbtSplit?.Maths ?? 0}</strong>
+            </div>
+            ${e.notes ? `<div style="font-size:11px; color:#cbd5e1; margin-top:3px;">${e.notes}</div>` : ""}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:15px; font-weight:800; color:var(--cyan);">${e.scored}/${e.maxMarks}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${e.pct}%</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Syllabus Mastery Tab
+    function setSylFilter(subj, btn) {
+      sylSubjectFilter = subj;
+      document.querySelectorAll("#sylFilterPills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderSyllabusTab();
+    }
+
+    function renderSyllabusTab() {
+      const chapters = SYLLABUS[sylSubjectFilter] || [];
+      const grid = document.getElementById("masteryGrid");
+
+      grid.innerHTML = chapters.map(ch => {
+        const key = `${sylSubjectFilter}::${ch}`;
+        const matching = entries.filter(e => (e.chapters || []).includes(key));
+        if (!matching.length) {
+          return `<div class="mastery-cell m-untested"><div style="font-weight:600;">${ch}</div><div style="font-size:10px; color:var(--text-muted); margin-top:3px;">Not tested yet</div></div>`;
+        }
+        const avg = matching.reduce((s, e) => s + e.pct, 0) / matching.length;
+        const cls = avg >= 75 ? "m-strong" : avg >= 50 ? "m-mid" : "m-weak";
+        return `
+          <div class="mastery-cell ${cls}">
+            <div style="font-weight:700;">${ch}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">Avg: <strong>${avg.toFixed(0)}%</strong> (${matching.length}x)</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Multi-Provider AI Performance Coach
+    function initAiSettings() {
+      const saved = JSON.parse(localStorage.getItem(AI_CFG_KEY) || "{}");
+      if (saved.provider && AI_PROVIDERS[saved.provider]) {
+        document.getElementById("aiProvider").value = saved.provider;
+      }
+      onAiProviderChange(saved.model);
+      if (saved.localUrl) document.getElementById("localUrl").value = saved.localUrl;
+    }
+
+    function onAiProviderChange(preferredModel) {
+      const prov = document.getElementById("aiProvider").value;
+      const meta = AI_PROVIDERS[prov];
+      const modelSel = document.getElementById("aiModel");
+      modelSel.innerHTML = meta.models.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+      if (preferredModel && meta.models.some(m => m.id === preferredModel)) {
+        modelSel.value = preferredModel;
+      }
+
+      const isLocal = prov === "local";
+      document.getElementById("aiKeyRow").classList.toggle("hidden", isLocal);
+      document.getElementById("localUrlRow").classList.toggle("hidden", !isLocal);
+      document.getElementById("aiKeyLabel").textContent = meta.label;
+      const linkEl = document.getElementById("aiKeyLink");
+      linkEl.href = meta.link || "#";
+      linkEl.textContent = meta.linkText;
+
+      const saved = JSON.parse(localStorage.getItem(AI_CFG_KEY) || "{}");
+      document.getElementById("aiKey").value = (saved.keys && saved.keys[prov]) || "";
+      checkAqKeyWarning();
+      saveAiSettings();
+    }
+
+    function checkAqKeyWarning() {
+      const prov = document.getElementById("aiProvider").value;
+      const key = document.getElementById("aiKey").value.trim();
+      const showWarn = prov === "gemini" && key.startsWith("AQ.");
+      document.getElementById("aqKeyNotice").classList.toggle("hidden", !showWarn);
+    }
+
+    function saveAiSettings() {
+      checkAqKeyWarning();
+      const prov = document.getElementById("aiProvider").value;
+      const saved = JSON.parse(localStorage.getItem(AI_CFG_KEY) || "{}");
+      saved.provider = prov;
+      saved.model = document.getElementById("aiModel").value;
+      saved.localUrl = document.getElementById("localUrl").value.trim();
+      saved.keys = saved.keys || {};
+      saved.keys[prov] = document.getElementById("aiKey").value.trim();
+      localStorage.setItem(AI_CFG_KEY, JSON.stringify(saved));
+    }
+
+    function toggleKeyVis(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "Hide"; }
+      else { inp.type = "password"; btn.textContent = "Show"; }
+    }
+
+    async function runAiAnalysis(mode) {
+      saveAiSettings();
+      const prov = document.getElementById("aiProvider").value;
+      const model = document.getElementById("aiModel").value;
+      const apiKey = document.getElementById("aiKey").value.trim();
+      const outEl = document.getElementById("aiOutput");
+
+      if (prov !== "local" && !apiKey) {
+        showToast("Enter your API key in AI Coach first");
+        return;
+      }
+      if (prov === "gemini" && apiKey.startsWith("AQ.")) {
+        outEl.classList.remove("hidden");
+        outEl.textContent = "Notice: 'AQ.' keys are Google Cloud Vertex keys that require Cloud billing. Paste a free 'AIza...' key from aistudio.google.com/apikey to run Gemini 4 Hydrogen.";
+        return;
+      }
+
+      const compactData = entries.slice(-40).map(e => ({
+        date: e.date,
+        subject: e.subject,
+        type: e.testType,
+        score: `${e.scored}/${e.maxMarks} (${e.pct}%)`,
+        cbtSplit: e.cbtSplit,
+        acc: (e.correct !== null && e.incorrect !== null) ? `${e.correct}C/${e.incorrect}W/${e.unattempted ?? 0}U` : undefined,
+        chapters: (e.chapters || []).map(c => c.split("::")[1]),
+        notes: e.notes || undefined
+      }));
+
+      const promptMap = {
+        audit: "Perform a rigorous IIT JEE performance audit on my logged tests. Identify strongest/weakest subjects, score volatility, accuracy patterns, and top 3 high-ROI actions.",
+        cbt: "Analyze my JEE Mains and JEE Advanced CBT mocks specifically. Evaluate my Physics, Chemistry, and Maths balance, negative-marking leaks, and target score strategy.",
+        revision: "Identify my weakest IIT JEE chapters from these logs and build a concrete 7-day targeted revision & problem-solving schedule.",
+        custom: document.getElementById("aiCustomPrompt").value.trim() || "Analyze my recent JEE performance."
+      };
+
+      const systemPrompt = "You are an elite IIT JEE academic mentor & exam strategist. Give concise, high-signal, data-backed bullet points based strictly on the student's logged test JSON.";
+      const userPrompt = `${promptMap[mode]}\n\nLogged JEE Data (${entries.length} total entries):\n${JSON.stringify(compactData)}`;
+
+      outEl.classList.remove("hidden");
+      outEl.textContent = `Analyzing ${entries.length} test records with ${model}...`;
+
+      try {
+        let reply = "";
+        if (prov === "gemini") {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          reply = data.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "No response returned.";
+        } else if (prov === "anthropic") {
+          const res = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": apiKey,
+              "anthropic-version": "2023-06-01",
+              "anthropic-dangerous-direct-browser-access": "true"
+            },
+            body: JSON.stringify({
+              model,
+              max_tokens: 1400,
+              system: systemPrompt,
+              messages: [{ role: "user", content: userPrompt }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          reply = data.content?.map(c => c.text).join("") || "No response returned.";
+        } else {
+          // OpenAI / OpenRouter / Groq / Local OpenAI-Compatible Endpoint
+          const endpointMap = {
+            openai: "https://api.openai.com/v1/chat/completions",
+            openrouter: "https://openrouter.ai/api/v1/chat/completions",
+            groq: "https://api.groq.com/openai/v1/chat/completions",
+            local: document.getElementById("localUrl").value.trim()
+          };
+          const headers = { "Content-Type": "application/json" };
+          if (prov !== "local") headers["Authorization"] = `Bearer ${apiKey}`;
+
+          const res = await fetch(endpointMap[prov], {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+              ]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          reply = data.choices?.[0]?.message?.content || "No response returned.";
+        }
+
+        outEl.textContent = reply;
+      } catch (err) {
+        outEl.textContent = `AI Request Failed: ${err.message}`;
+      }
+    }
+
+    // Plug-and-Play GitHub Gist Cloud Sync
+    function initGithubSettings() {
+      const token = localStorage.getItem(GH_TOKEN_KEY) || "";
+      document.getElementById("ghToken").value = token;
+      if (token) {
+        setSyncUi("syncing", "Connecting...");
+        syncWithGithub(false);
+      }
+    }
+
+    function onGithubTokenInput() {
+      const token = document.getElementById("ghToken").value.trim();
+      localStorage.setItem(GH_TOKEN_KEY, token);
+      localStorage.removeItem(GH_GIST_ID_KEY);
+      clearTimeout(ghSyncTimer);
+      if (!token) {
+        setSyncUi("", "Local Only");
+        document.getElementById("ghDetailStatus").textContent = "Not connected";
+        return;
+      }
+      setSyncUi("syncing", "Connecting...");
+      ghSyncTimer = setTimeout(() => syncWithGithub(true), 750);
+    }
+
+    function disconnectGithub() {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      localStorage.removeItem(GH_GIST_ID_KEY);
+      document.getElementById("ghToken").value = "";
+      setSyncUi("", "Local Only");
+      document.getElementById("ghDetailStatus").textContent = "Disconnected";
+      showToast("GitHub sync disconnected");
+    }
+
+    function setSyncUi(state, text) {
+      const dot = document.getElementById("syncDot");
+      dot.className = "status-dot" + (state ? " " + state : "");
+      document.getElementById("syncLabel").textContent = text;
+    }
+
+    async function syncWithGithub(manual) {
+      const token = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+      if (!token) {
+        if (manual) showToast("Paste your GitHub token first");
+        return;
+      }
+
+      setSyncUi("syncing", "Syncing...");
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        let gistId = localStorage.getItem(GH_GIST_ID_KEY);
+        let remotePayload = null;
+
+        // 1. Auto-discover existing sync Gist if gistId not cached yet
+        if (!gistId) {
+          const listRes = await fetch("https://api.github.com/gists?per_page=50", { headers });
+          if (!listRes.ok) throw new Error(`GitHub Auth HTTP ${listRes.status}`);
+          const gists = await listRes.json();
+          const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
+          if (found) {
+            gistId = found.id;
+            localStorage.setItem(GH_GIST_ID_KEY, gistId);
+          }
+        }
+
+        // 2. Fetch remote Gist content if found
+        if (gistId) {
+          const getRes = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
+          if (getRes.status === 404) {
+            localStorage.removeItem(GH_GIST_ID_KEY);
+            gistId = null;
+          } else if (!getRes.ok) {
+            throw new Error(`Gist Read HTTP ${getRes.status}`);
+          } else {
+            const gistData = await getRes.json();
+            const raw = gistData.files?.[GIST_FILENAME]?.content;
+            if (raw) {
+              try { remotePayload = JSON.parse(raw); } catch (_) {}
+            }
+          }
+        }
+
+        // 3. Merge local + remote entries by ID and updatedAt timestamp
+        if (remotePayload && Array.isArray(remotePayload.entries)) {
+          const allDeleted = new Set([...deletedIds, ...(remotePayload.deletedIds || [])]);
+          deletedIds = Array.from(allDeleted);
+
+          const mergedMap = new Map();
+          [...remotePayload.entries, ...entries].forEach(item => {
+            if (!item || !item.id || allDeleted.has(item.id)) return;
+            const prev = mergedMap.get(item.id);
+            if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) {
+              mergedMap.set(item.id, item);
+            }
+          });
+
+          entries = Array.from(mergedMap.values()).sort(
+            (a, b) => a.date.localeCompare(b.date) || (a.updatedAt || 0) - (b.updatedAt || 0)
+          );
+          persistLocal();
+          renderAll();
+        }
+
+        // 4. Write merged state back to Gist (create private Gist if none existed)
+        const body = JSON.stringify({
+          description: "JEE Performance & CBT Tracker Sync Data",
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify({
+                updatedAt: Date.now(),
+                entries,
+                deletedIds
+              }, null, 2)
+            }
+          }
+        });
+
+        const saveRes = gistId
+          ? await fetch(`https://api.github.com/gists/${gistId}`, { method: "PATCH", headers, body })
+          : await fetch("https://api.github.com/gists", { method: "POST", headers, body });
+
+        if (!saveRes.ok) throw new Error(`Gist Save HTTP ${saveRes.status}`);
+        const savedGist = await saveRes.json();
+        localStorage.setItem(GH_GIST_ID_KEY, savedGist.id);
+
+        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setSyncUi("synced", "Synced");
+        document.getElementById("ghDetailStatus").textContent = `Connected • Synced ${entries.length} tests at ${timeStr}`;
+        if (manual) showToast("Synced with GitHub Gist!");
+      } catch (err) {
+        setSyncUi("error", "Sync Err");
+        document.getElementById("ghDetailStatus").textContent = `Sync error: ${err.message}`;
+        if (manual) showToast(`Sync failed: ${err.message}`);
+      }
+    }
+
+    // Export / Import / Reset
+    function exportJson() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), entries }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jee_marks_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.entries;
+          if (!Array.isArray(imported)) throw new Error("Invalid format");
+          const map = new Map(entries.map(e => [e.id, e]));
+          imported.forEach(item => { if (item && item.id) map.set(item.id, item); });
+          entries = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+          persistLocal();
+          renderAll();
+          showToast(`Imported ${imported.length} tests`);
+          syncWithGithub(false);
+        } catch (err) {
+          showToast("Invalid JSON backup file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (!confirm("Delete all locally stored test entries?")) return;
+      entries = [];
+      deletedIds = [];
+      persistLocal();
+      renderAll();
+      showToast("All local data cleared");
+    }
+  </script>
+</body>
+</html>
